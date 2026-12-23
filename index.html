@@ -70,7 +70,26 @@ try{
  const scaledBounds=new THREE.Box3().setFromObject(model);
  model.position.y=-scaledBounds.min.y+.05;
  model.rotation.y=Math.PI;
- model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ const texLoader=new THREE.TextureLoader();
+ const textureJobs=[
+  ['trim', 'trim.jpg'],
+  ['grille', 'grille.jpg'],
+  ['aluminum_2', 'Aluminum_2.jpg']
+ ];
+ const loadedTextures={};
+ for(const [key,file] of textureJobs){
+  try{const tex=await texLoader.loadAsync('./assets/'+file);tex.colorSpace=THREE.SRGBColorSpace;loadedTextures[key]=tex}catch(err){console.warn('Texture missing:',file)}
+ }
+ model.traverse(o=>{
+  if(!o.isMesh)return;
+  o.castShadow=true;o.receiveShadow=true;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  for(const mat of mats){
+   const name=(mat?.name||'').toLowerCase();
+   const key=textureJobs.find(([k])=>name.includes(k))?.[0];
+   if(key&&loadedTextures[key]){mat.map=loadedTextures[key];mat.needsUpdate=true}
+  }
+ });
  car.clear();car.add(model);loaded=true;
 }catch(e){console.log('Audi FBX load failed; using preview car',e)}
 document.getElementById('hint').innerHTML=loaded?'Audi R8 मॉडल लोड हो गया!<br>GAS दबाकर ड्राइव शुरू करें।':'3D ड्राइविंग शुरू!<br>Audi मॉडल asset upload होने के बाद दिखाई देगा।';
