@@ -1,0 +1,1 @@
+Upload these files into this folder: r8.fbx.gz, trim.jpg, grille.jpg, Aluminum_2.jpg. The game loads them from this assets directory.
