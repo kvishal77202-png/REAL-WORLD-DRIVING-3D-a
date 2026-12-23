@@ -55,8 +55,25 @@ const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.65,4.4),bodyMat);body.posit
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,.62,2.0),new THREE.MeshStandardMaterial({color:0x111c25,metalness:.5,roughness:.2}));cabin.position.set(0,1.12,-.25);car.add(cabin);
 for(let x of [-1.13,1.13])for(let z of [-1.4,1.4]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,24),new THREE.MeshStandardMaterial({color:0x090909,roughness:.9}));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,z);car.add(wheel)}
 let loaded=false;
-try{const model=await new FBXLoader().loadAsync('./assets/r8.fbx');model.scale.setScalar(.01);model.position.y=.05;model.rotation.y=Math.PI;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});car.clear();car.add(model);loaded=true}catch(e){console.log('Audi FBX not found yet; using preview car',e)}
-document.getElementById('hint').innerHTML=loaded?'Audi R8 मॉडल लोड हो गया!<br>GAS दबाकर ड्राइव शुरू करें।':'3D ड्राइविंग शुरू!<br>Audi R8 की FBX फाइल अभी assets/r8.fbx में अपलोड करनी होगी।';
+try{
+ const response=await fetch('./assets/r8.fbx.gz');
+ if(!response.ok)throw new Error('assets/r8.fbx.gz missing');
+ if(!('DecompressionStream' in window))throw new Error('इस browser में gzip decompression उपलब्ध नहीं');
+ const compressed=await response.arrayBuffer();
+ const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const fbxBuffer=await new Response(stream).arrayBuffer();
+ const model=new FBXLoader().parse(fbxBuffer,'./assets/');
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=bounds.getSize(new THREE.Vector3());
+ const scale=4.4/Math.max(size.x,size.z);
+ model.scale.setScalar(scale);
+ const scaledBounds=new THREE.Box3().setFromObject(model);
+ model.position.y=-scaledBounds.min.y+.05;
+ model.rotation.y=Math.PI;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ car.clear();car.add(model);loaded=true;
+}catch(e){console.log('Audi FBX load failed; using preview car',e)}
+document.getElementById('hint').innerHTML=loaded?'Audi R8 मॉडल लोड हो गया!<br>GAS दबाकर ड्राइव शुरू करें।':'3D ड्राइविंग शुरू!<br>Audi मॉडल asset upload होने के बाद दिखाई देगा।';
 setTimeout(()=>document.getElementById('hint').style.display='none',6500);
 let speed=0,steer=0,night=false,view=0,heading=0;
 const held={gas:false,brake:false,left:false,right:false};
