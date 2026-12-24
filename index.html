@@ -26,7 +26,7 @@ button{background:#13251d;color:#fff;border:1px solid #50ff9b;border-radius:12px
 <body>
 <div id="game"></div><div id="worldmap" aria-label="OpenStreetMap real-world map"></div>
 <div id="top"><div class="pill">🏎️ REAL WORLD DRIVING 3D<br><span id="speed">0 km/h</span></div><div class="pill" id="place">GPS: खोज रहे हैं…</div></div>
-<div id="tools"><button id="camera">📷 Camera</button><button id="night">🌙 Night</button><button id="gps">📍 GPS</button><button id="mapmode">🗺️ Real Map</button></div>
+<div id="tools"><button id="camera">📷 Camera</button><button id="night">🌙 Night</button><button id="gps">📍 GPS</button><button id="streetview">🔵 Google Street View</button><button id="mapmode">🗺️ Real Map</button></div>
 <div id="map"><iframe id="mapframe" title="OpenStreetMap" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=85.12%2C25.58%2C85.18%2C25.62&layer=mapnik"></iframe></div>
 <div id="controls">
  <div id="steer"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div>
@@ -72,7 +72,12 @@ hold('gas','gas');hold('brake','brake');hold('left','left');hold('right','right'
 document.getElementById('camera').onclick=()=>{view=(view+1)%3};
 document.getElementById('night').onclick=()=>{night=!night;scene.background=new THREE.Color(night?0x07101d:0x91b8d4);scene.fog.color.copy(scene.background);sun.intensity=night?.25:2.2;document.getElementById('night').textContent=night?'☀️ Day':'🌙 Night'};
 function locate(){if(!navigator.geolocation){document.getElementById('place').textContent='GPS उपलब्ध नहीं';return}navigator.geolocation.getCurrentPosition(p=>{let lat=p.coords.latitude,lon=p.coords.longitude;document.getElementById('place').textContent='GPS: '+lat.toFixed(3)+', '+lon.toFixed(3);mapLat=lat;mapLon=lon;realMap.setView([lat,lon],18);mapCar.setLatLng([mapLat,mapLon]);if(gpsMarker)gpsMarker.setLatLng([lat,lon]);else gpsMarker=L.marker([lat,lon]).addTo(realMap).bindPopup('आपकी GPS लोकेशन');document.getElementById('mapframe').src='https://www.openstreetmap.org/export/embed.html?bbox='+(lon-.025)+'%2C'+(lat-.018)+'%2C'+(lon+.025)+'%2C'+(lat+.018)+'&layer=mapnik&marker='+lat+'%2C'+lon},()=>document.getElementById('place').textContent='GPS permission दें')};
-document.getElementById('gps').onclick=locate;locate();
+document.getElementById('gps').onclick=locate;
+document.getElementById('streetview').onclick=()=>{
+ const url='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+mapLat+','+mapLon;
+ window.open(url,'_blank');
+};
+locate();
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);
 if(held.gas)speed=Math.min(90,speed+32*dt);else speed=Math.max(0,speed-10*dt);
