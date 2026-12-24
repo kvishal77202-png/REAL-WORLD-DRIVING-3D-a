@@ -35,6 +35,7 @@ button{background:#13251d;color:#fff;border:1px solid #50ff9b;border-radius:12px
 <div id="status">Demo 3D city • कोई ट्रैफिक या पैदल लोग नहीं</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {createCar} from './car-model.js';
 const root=document.getElementById('game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8d4);scene.fog=new THREE.Fog(0x91b8d4,90,280);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,800);
@@ -49,52 +50,7 @@ for(let i=-190;i<200;i+=12){let a=new THREE.Mesh(new THREE.BoxGeometry(.16,.03,5
 const buildingMats=[0x9caaa8,0xb7a58e,0x778b9b,0xb9b8aa,0x8c9b87];
 for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++){if(Math.abs(x)<2||Math.abs(z)<2)continue;if(Math.random()<.28)continue;let h=8+Math.random()*28,w=5+Math.random()*5;let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshStandardMaterial({color:buildingMats[Math.floor(Math.random()*buildingMats.length)]}));b.position.set(x*22,h/2,z*22);b.castShadow=true;b.receiveShadow=true;scene.add(b);for(let y=3;y<h-2;y+=4)for(let s of [-1,1]){let win=new THREE.Mesh(new THREE.BoxGeometry(.06,1.3,1.1),new THREE.MeshStandardMaterial({color:0x8ec8d8,metalness:.25,roughness:.3}));win.position.set(b.position.x+s*w/2,y,b.position.z);scene.add(win)}}
 
-const car=new THREE.Group();scene.add(car);car.position.set(0,0,8);
-const paint=new THREE.MeshPhysicalMaterial({color:0x101820,metalness:.82,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
-const glass=new THREE.MeshPhysicalMaterial({color:0x142b39,metalness:.35,roughness:.12,transparent:true,opacity:.88});
-const rubber=new THREE.MeshStandardMaterial({color:0x08090b,roughness:.94});
-const rim=new THREE.MeshStandardMaterial({color:0xaeb8bf,metalness:.9,roughness:.22});
-const dark=new THREE.MeshStandardMaterial({color:0x111519,metalness:.55,roughness:.35});
-const led=new THREE.MeshBasicMaterial({color:0xe9fbff});
-const tail=new THREE.MeshBasicMaterial({color:0xff1838});
-function part(parent,geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-part(car,new THREE.BoxGeometry(2.02,.42,4.25),paint,0,.72,0);
-part(car,new THREE.BoxGeometry(1.94,.22,1.15),paint,0,.94,1.45);
-part(car,new THREE.BoxGeometry(1.92,.2,1.05),paint,0,.9,-1.55);
-part(car,new THREE.BoxGeometry(1.62,.68,1.85),glass,0,1.25,-.12);
-part(car,new THREE.BoxGeometry(1.8,.12,1.95),paint,0,1.61,-.12);
-part(car,new THREE.BoxGeometry(1.9,.12,.18),paint,0,1.02,-1.15);
-part(car,new THREE.BoxGeometry(1.95,.16,.2),paint,0,.58,2.08);
-part(car,new THREE.BoxGeometry(1.95,.16,.2),dark,0,.56,-2.08);
-part(car,new THREE.BoxGeometry(1.45,.09,.12),dark,0,.78,2.17);
-for(const x of [-.72,.72]){
- part(car,new THREE.BoxGeometry(.08,.46,1.25),paint,x,1.22,.05,0,0,x<0?-.08:.08);
- part(car,new THREE.BoxGeometry(.08,.32,.95),glass,x*1.02,1.27,-.08);
- part(car,new THREE.BoxGeometry(.12,.13,.5),paint,x*1.22,.92,-.18);
- part(car,new THREE.BoxGeometry(.18,.12,.72),dark,x*1.12,.49,0);
-}
-for(const x of [-.72,.72]){
- part(car,new THREE.BoxGeometry(.42,.12,.22),led,x,.82,2.12);
- part(car,new THREE.BoxGeometry(.4,.13,.16),tail,x,.82,-2.13);
- part(car,new THREE.BoxGeometry(.28,.12,.08),dark,x,.9,2.18);
-}
-part(car,new THREE.BoxGeometry(.78,.22,.08),dark,0,.57,2.17);
-part(car,new THREE.BoxGeometry(.9,.12,.08),dark,0,.58,-2.17);
-part(car,new THREE.BoxGeometry(1.9,.1,.32),paint,0,.43,0);
-const wheels=[];
-for(const x of [-1.02,1.02])for(const z of [-1.38,1.38]){
- const pivot=new THREE.Group();pivot.position.set(x,.43,z);car.add(pivot);
- const tire=part(pivot,new THREE.CylinderGeometry(.39,.39,.24,32),rubber,0,0,0,0,0,Math.PI/2);
- const hub=part(pivot,new THREE.CylinderGeometry(.235,.235,.255,24),rim,0,0,0,0,0,Math.PI/2);
- part(pivot,new THREE.CylinderGeometry(.095,.095,.27,20),dark,0,0,0,0,0,Math.PI/2);
- for(let i=0;i<5;i++){const a=i*Math.PI*2/5;part(pivot,new THREE.BoxGeometry(.045,.34,.045),rim,0,Math.sin(a)*.13,Math.cos(a)*.13, a,0,Math.PI/2)}
- wheels.push(tire);
-}
-part(car,new THREE.BoxGeometry(1.72,.07,.12),dark,0,1.62,-1.08);
-part(car,new THREE.BoxGeometry(.12,.28,.12),dark,-.68,1.48,-1.08);
-part(car,new THREE.BoxGeometry(.12,.28,.12),dark,.68,1.48,-1.08);
-const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.5,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.24}));
-shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;shadow.scale.set(1,1.65,1);car.add(shadow);
+const {group:car,wheels}=createCar(THREE);scene.add(car);
 document.getElementById('hint').innerHTML='आपकी अपनी बनाई 3D स्पोर्ट्स कार तैयार है!<br>GAS दबाकर ड्राइव शुरू करें।';
 setTimeout(()=>document.getElementById('hint').style.display='none',6500);
 let speed=0,steer=0,night=false,view=0,heading=0;
